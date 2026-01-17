@@ -5,4 +5,5 @@
 *.xml
 *.db
 
+*/logs
 .env
