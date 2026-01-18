@@ -1,2 +1,7 @@
 from .handlers import init_handlers
-from .user import UserNotFoundError, UserAlreadyExistsError
+from .user import (
+    UserNotFoundError,
+    UserAlreadyExistsError,
+    UserNotExistsError,
+    UserNotVerified,
+)

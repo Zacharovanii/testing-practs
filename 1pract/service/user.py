@@ -1,5 +1,10 @@
 from db.users_repository import UsersRepository
-from exceptions import UserAlreadyExistsError, UserNotFoundError
+from exceptions import (
+    UserAlreadyExistsError,
+    UserNotFoundError,
+    UserNotExistsError,
+    UserNotVerified,
+)
 from models import UserCreate, UserRead
 
 
@@ -26,3 +31,16 @@ class UserService:
         if user is None:
             raise UserNotFoundError(user_id)
         return user
+
+    async def verify_user(
+        self, username_or_email: str, password: str
+    ) -> UserRead | None:
+        user = await self.user_repo.get_by_username_or_email(
+            username=username_or_email, email=username_or_email
+        )
+        if user is None:
+            raise UserNotExistsError
+        elif user.password == password:
+            return UserRead.model_validate(user)
+        else:
+            raise UserNotVerified

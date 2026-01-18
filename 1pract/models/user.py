@@ -7,6 +7,11 @@ class UserCreate(BaseModel):
     email: EmailStr
 
 
+class UserCreds(BaseModel):
+    login: str | EmailStr
+    password: str
+
+
 class UserRead(UserCreate):
     id: int
 
