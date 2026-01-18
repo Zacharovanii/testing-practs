@@ -5,6 +5,7 @@ from core import setup_logging
 from db.helper import db_helper
 from db.base import Base
 from api import api_router
+from exceptions import init_handlers
 from contextlib import asynccontextmanager
 
 
@@ -24,6 +25,7 @@ def run_main():
     setup_logging()
 
     app.include_router(api_router)
+    init_handlers(app)
 
     return app
 

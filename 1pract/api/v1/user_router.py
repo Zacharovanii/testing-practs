@@ -1,50 +1,58 @@
-from fastapi import APIRouter, Depends, status, HTTPException
-from typing import Annotated
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, status, Response
 
+from api_response import APIResponse
 from core import get_settings
-from db.users_repository import UsersRepository
-from exceptions import UserNotFoundError, UserAlreadyExistsError
-from db.helper import db_helper
-from service import UserService
+from dependencies import USER_SERVICE
 from models import UserRead, UserCreate
+from models.response import APIResponseModel
 
 settings = get_settings()
-router = APIRouter(prefix="/users", tags=["Users"])
+router = APIRouter(
+    prefix="/users",
+    tags=["Users"],
+    responses={
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "model": APIResponseModel[None],
+            "description": "Validation error",
+        },
+    },
+)
+
+USER_RESPONSE_MODEL = APIResponseModel[UserRead]
 
 
-def _get_user_repo(
-    session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
-) -> UsersRepository:
-    return UsersRepository(session)
-
-
-def get_user_service(
-    user_repo: Annotated[UsersRepository, Depends(_get_user_repo)],
-) -> UserService:
-    return UserService(user_repo)
-
-
-USER_SERVICE = Annotated[UserService, Depends(get_user_service)]
-
-
-@router.post("/", response_model=UserRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=USER_RESPONSE_MODEL,
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        status.HTTP_409_CONFLICT: {
+            "model": APIResponseModel[None],
+            "description": "User already exists",
+        },
+    },
+)
 async def create_user(
     user_in: UserCreate,
     service: USER_SERVICE,
-) -> UserRead:
-    try:
-        return await service.create_user(user_in)
-    except UserAlreadyExistsError:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT)
+) -> Response:
+    user = await service.create_user(user_in)
+    return APIResponse.ok(data=user, status_code=status.HTTP_201_CREATED)
 
 
-@router.get("/{user_id}", response_model=UserRead)
+@router.get(
+    "/{user_id}",
+    response_model=USER_RESPONSE_MODEL,
+    responses={
+        status.HTTP_404_NOT_FOUND: {
+            "model": APIResponseModel[None],
+            "description": "User with this id not found",
+        },
+    },
+)
 async def get_user_by_id(
     user_id: int,
     service: USER_SERVICE,
-) -> UserRead:
-    try:
-        return await service.get_by_id(user_id)
-    except UserNotFoundError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+) -> Response:
+    user = await service.get_by_id(user_id)
+    return APIResponse.ok(data=user, status_code=status.HTTP_200_OK)
