@@ -1,4 +1,4 @@
-from typing import Generic, Optional, TypeVar
+from typing import Generic, Optional, TypeVar, Dict
 from pydantic import BaseModel
 from pydantic.generics import GenericModel
 
@@ -14,3 +14,4 @@ class APIResponseModel(GenericModel, Generic[T]):
     success: bool
     data: Optional[T] = None
     error: Optional[APIErrorModel] = None
+    meta: Optional[Dict] = None

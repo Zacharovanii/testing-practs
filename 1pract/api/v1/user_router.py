@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status, Response
+from fastapi import APIRouter, status, Response, Request
 
 from api_response import APIResponse
 from core import get_settings
@@ -33,11 +33,12 @@ USER_RESPONSE_MODEL = APIResponseModel[UserRead]
     },
 )
 async def create_user(
-    user_in: UserCreate,
-    service: USER_SERVICE,
+    user_in: UserCreate, service: USER_SERVICE, request: Request
 ) -> Response:
     user = await service.create_user(user_in)
-    return APIResponse.ok(data=user, status_code=status.HTTP_201_CREATED)
+    return APIResponse.ok(
+        data=user, request=request, status_code=status.HTTP_201_CREATED
+    )
 
 
 @router.get(
@@ -51,8 +52,7 @@ async def create_user(
     },
 )
 async def get_user_by_id(
-    user_id: int,
-    service: USER_SERVICE,
+    user_id: int, service: USER_SERVICE, request: Request
 ) -> Response:
     user = await service.get_by_id(user_id)
-    return APIResponse.ok(data=user, status_code=status.HTTP_200_OK)
+    return APIResponse.ok(data=user, request=request, status_code=status.HTTP_200_OK)

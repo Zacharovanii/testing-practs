@@ -20,4 +20,4 @@ def get_user_service(
     return UserService(user_repo)
 
 
-type USER_SERVICE = Annotated[UserService, Depends(get_user_service)]
+USER_SERVICE = Annotated[UserService, Depends(get_user_service)]

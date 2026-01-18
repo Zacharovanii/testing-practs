@@ -8,6 +8,7 @@ from api_response import APIResponse
 async def http_exception_handler(request: Request, exc: HTTPException):
     return APIResponse.fail(
         message=str(exc.detail),
+        request=request,
         status_code=exc.status_code,
     )
 
@@ -16,6 +17,7 @@ async def app_exception_handler(request: Request, exc: AppException):
     return APIResponse.fail(
         message=exc.message,
         code=exc.code,
+        request=request,
         status_code=exc.status_code,
     )
 
@@ -25,12 +27,10 @@ async def validation_exception_handler(
     exc: RequestValidationError,
 ) -> Response:
     return APIResponse.fail(
-        message="Validation error",
+        message=f"{exc.errors()[0]["loc"]}: {exc.errors()[0]["msg"]}",
         code="VALIDATION_ERROR",
+        request=request,
         status_code=422,
-        meta={
-            "errors": exc.errors(),
-        },
     )
 
 

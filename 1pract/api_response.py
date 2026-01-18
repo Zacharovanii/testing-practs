@@ -1,6 +1,8 @@
+from datetime import datetime, UTC
+
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
-from fastapi import status
+from fastapi import status, Request
 
 
 class APIResponse(JSONResponse):
@@ -10,9 +12,9 @@ class APIResponse(JSONResponse):
         success: bool,
         data=None,
         error=None,
-        meta: dict | None = None,
         status_code: int = status.HTTP_200_OK,
         headers=None,
+        request: Request | None = None,
     ):
         super().__init__(
             content=jsonable_encoder(
@@ -20,7 +22,11 @@ class APIResponse(JSONResponse):
                     "success": success,
                     "data": data,
                     "error": error,
-                    "meta": meta,
+                    "meta": (
+                        {"path": request.url.path, "timestamp": datetime.now(UTC)}
+                        if request
+                        else {}
+                    ),
                 }
             ),
             status_code=status_code,
@@ -32,15 +38,15 @@ class APIResponse(JSONResponse):
         cls,
         data=None,
         *,
-        meta: dict | None = None,
+        request: Request | None = None,
         status_code: int = status.HTTP_200_OK,
     ) -> "APIResponse":
         return cls(
             success=True,
             data=data,
             error=None,
-            meta=meta,
             status_code=status_code,
+            request=request,
         )
 
     @classmethod
@@ -49,8 +55,8 @@ class APIResponse(JSONResponse):
         *,
         message: str,
         code: str | None = None,
-        meta: dict | None = None,
         status_code: int = status.HTTP_400_BAD_REQUEST,
+        request: Request | None = None,
     ) -> "APIResponse":
         return cls(
             success=False,
@@ -59,6 +65,6 @@ class APIResponse(JSONResponse):
                 "message": message,
                 "code": code,
             },
-            meta=meta,
+            request=request,
             status_code=status_code,
         )
