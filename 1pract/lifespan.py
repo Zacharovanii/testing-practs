@@ -15,4 +15,5 @@ async def lifespan(app: FastAPI):
 
     yield
 
+    await db_helper.dispose()
     logger.info("Application lifespan end")

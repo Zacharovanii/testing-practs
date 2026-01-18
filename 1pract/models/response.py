@@ -1,6 +1,5 @@
 from typing import Generic, Optional, TypeVar, Dict
 from pydantic import BaseModel
-from pydantic.generics import GenericModel
 
 T = TypeVar("T")
 
@@ -10,7 +9,7 @@ class APIErrorModel(BaseModel):
     message: str
 
 
-class APIResponseModel(GenericModel, Generic[T]):
+class APIResponseModel(BaseModel, Generic[T]):
     success: bool
     data: Optional[T] = None
     error: Optional[APIErrorModel] = None

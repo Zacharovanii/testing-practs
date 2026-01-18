@@ -8,9 +8,10 @@ from exceptions import init_handlers
 from lifespan import lifespan
 
 
-def run_main():
+def run_main(init_log: bool = True):
     app = FastAPI(lifespan=lifespan)
-    setup_logging()
+    if init_log:
+        setup_logging()
 
     app.include_router(api_router)
     app.add_middleware(
